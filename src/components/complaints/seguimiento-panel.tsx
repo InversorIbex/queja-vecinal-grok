@@ -70,8 +70,8 @@ export function SeguimientoPanel({ initialCode = "" }: { initialCode?: string })
         </p>
         <h1 className="font-display text-3xl font-bold tracking-tight">¿En qué punto está?</h1>
         <p className="mt-2 text-sm text-slate-500">
-          El código llega al enviar la queja, tipo QV-7K2M4P. Con él ves si está en revisión,
-          si se aprobó y si el correo ya salió hacia la administración.
+          El código llega al enviar la queja, tipo QV-7K2M4P. Con él ves si está en revisión
+          o si ya salió al mapa para que otro vecino la confirme.
         </p>
       </div>
 
@@ -160,7 +160,12 @@ export function SeguimientoPanel({ initialCode = "" }: { initialCode?: string })
           </p>
           <p className="text-sm text-slate-500">
             {ADMIN_LEVELS[complaint.admin_level]}
-            {complaint.recipient_name ? ` · se enviará a ${complaint.recipient_name}` : ""}
+            {complaint.recipient_name ? ` · competencia: ${complaint.recipient_name}` : ""}
+            {complaint.status === "approved" && complaint.votes_real < 1
+              ? " · falta 1 validación de otro vecino a menos de 1 km"
+              : complaint.votes_real > 0
+                ? ` · ${complaint.votes_real} validación${complaint.votes_real === 1 ? "" : "es"}`
+                : ""}
           </p>
           <p className="font-mono text-sm text-sky-700 dark:text-sky-300">
             {complaint.tracking_code}

@@ -19,6 +19,7 @@ import { inspectTone } from "@/lib/moderation";
 import { formatDistance, getOrCreateNickname, rememberTracking } from "@/lib/utils";
 import { useGeolocation } from "@/hooks/use-geolocation";
 import type { AdminLevel, ComplaintCategory } from "@/types";
+import { OfficialNoticeNote } from "@/components/layout/official-notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -225,11 +226,11 @@ export function CreateComplaintForm() {
             Dos minutos. Tu calle.
           </p>
           <h1 className="font-display mt-2 text-balance text-3xl font-bold tracking-tight sm:text-4xl">
-            Cuéntalo y lo llevamos a quien puede arreglarlo
+            Cuéntalo en el mapa del barrio
           </h1>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-sky-50">
-            Sin registro. Marca el punto en el mapa, aunque te lo haya contado alguien que está lejos.
-            Un administrador lo lee y, si procede, se envía a quien puede arreglarlo.
+            Sin registro. Marca el punto, aunque te lo haya contado alguien que está lejos.
+            Un administrador lo lee y, si procede, se publica. No es un trámite oficial.
           </p>
         </section>
 
@@ -336,7 +337,7 @@ export function CreateComplaintForm() {
             maxLength={2000}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Dónde está, desde cuándo y por qué importa. Sin insultos: el texto se envía tal cual a la administración."
+            placeholder="Dónde está, desde cuándo y por qué importa. Sin insultos: el texto se publica tal cual."
           />
           {!tone.ok && (
             <p className="rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-200">
@@ -368,6 +369,7 @@ export function CreateComplaintForm() {
               </button>
             ))}
           </div>
+          <OfficialNoticeNote className="text-xs leading-relaxed text-slate-500" />
         </div>
 
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-100">
@@ -423,8 +425,8 @@ export function CreateComplaintForm() {
               )}
               <p className="mt-2">
                 {routePreview?.recipient?.name
-                  ? `Se enviará a ${routePreview.recipient.name}. El enlace y la calle van en la queja.`
-                  : "Al marcar el punto localizamos la calle para el ayuntamiento."}
+                  ? `Orientación: ${routePreview.recipient.name}. No es un trámite con esa administración. Al aprobarla, sale en el mapa.`
+                  : "Al marcar el punto localizamos la calle más cercana."}
               </p>
             </div>
           </div>
@@ -474,9 +476,9 @@ export function CreateComplaintForm() {
         </div>
 
         <p className="text-xs text-slate-500">
-          Se firma como <strong>{nickname}</strong>. No se publica hasta que un
-          administrador la aprueba. El punto tiene que estar en tierra. Quien diga si
-          sigue o ya está arreglada tiene que estar a 1 km.
+          Se firma como <strong>{nickname}</strong>. No sale en el mapa hasta que un
+          administrador la aprueba. Entonces otro vecino, a menos de 1 km, puede
+          confirmarla o decir si ya está arreglada. Conviene al menos una validación.
         </p>
 
         <Button

@@ -25,6 +25,7 @@ import { haversineMeters, mapsUrl, withinVerifyRadius } from "@/lib/geo";
 import { useGeolocation } from "@/hooks/use-geolocation";
 import { useComplaintsSync } from "@/hooks/use-sync";
 import type { Comment, Complaint, ComplaintEvent, VoteType } from "@/types";
+import { OfficialNoticeNote } from "@/components/layout/official-notice";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -241,7 +242,10 @@ export function ComplaintDetail({ id }: { id: string }) {
           </a>
         </p>
         {complaint.recipient_name && (
-          <p className="text-sm text-slate-500">Se enviará a {complaint.recipient_name}</p>
+          <div className="space-y-1">
+            <p className="text-sm text-slate-500">Orientación: {complaint.recipient_name}</p>
+            <OfficialNoticeNote className="text-xs leading-relaxed text-slate-500" />
+          </div>
         )}
         <p className="leading-relaxed text-slate-700 dark:text-slate-200">
           {complaint.description}
@@ -281,7 +285,19 @@ export function ComplaintDetail({ id }: { id: string }) {
       {published ? (
       <>
       <section className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
-        <h2 className="mb-3 font-display text-lg font-semibold">Votos</h2>
+        <h2 className="mb-1 font-display text-lg font-semibold">¿Sigue así?</h2>
+        {complaint.status === "approved" && complaint.votes_real < 1 ? (
+          <p className="mb-3 text-sm text-slate-600 dark:text-slate-300">
+            Para darle valor, hace falta que otro vecino, a menos de 1 km, la marque como real.
+            Desde el mismo sitio puede decir si ya está resuelta.
+          </p>
+        ) : complaint.votes_real > 0 ? (
+          <p className="mb-3 text-sm text-slate-600 dark:text-slate-300">
+            {complaint.votes_real === 1
+              ? "Un vecino que estuvo a menos de 1 km la ha confirmado."
+              : `${complaint.votes_real} vecinos que estuvieron a menos de 1 km la han confirmado.`}
+          </p>
+        ) : null}
         {distance != null && (
           <p className="mb-3 text-xs text-slate-500">
             Estás a {formatDistance(distance)} de esta queja.
@@ -370,8 +386,8 @@ export function ComplaintDetail({ id }: { id: string }) {
       </>
       ) : (
         <p className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
-          Esta queja todavía no está en el mapa público. Cuando un administrador la apruebe,
-          se enviará a la administración y aquí se podrán dejar votos y comentarios.
+          Esta queja todavía no está en el mapa. Cuando un administrador la apruebe,
+          otros vecinos podrán confirmarla o decir si ya está resuelta.
         </p>
       )}
     </motion.article>

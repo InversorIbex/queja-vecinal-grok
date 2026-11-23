@@ -159,7 +159,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         complaint,
-        message: `Queja registrada con el código ${complaint.tracking_code}. La revisaremos y, si procede, se enviará a ${office.name}.`,
+        message: `Queja registrada con el código ${complaint.tracking_code}. Si se aprueba, sale en el mapa para que otro vecino la confirme. La competencia es ${office.name}.`,
       },
       { status: 201 }
     );

@@ -294,7 +294,7 @@ export async function updateComplaintStatus(
 }
 
 function statusMessage(status: ComplaintStatus): string {
-  if (status === "approved") return "Aprobada. El moderador la enviará a la administración.";
+  if (status === "approved") return "Aprobada y visible en el mapa. Conviene que otro vecino, a menos de 1 km, la confirme.";
   if (status === "rejected") return "No se publica. Puedes reescribirla con más detalle y sin descalificaciones.";
   if (status === "resolved") return "Marcada como resuelta.";
   return "Vuelve a estar en revisión.";

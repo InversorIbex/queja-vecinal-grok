@@ -17,7 +17,6 @@ export function AdminPanel() {
   const [reports, setReports] = useState<Report[]>([]);
   const [stats, setStats] = useState<Record<string, unknown> | null>(null);
   const [filter, setFilter] = useState("pending");
-  const [emails, setEmails] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<Record<string, boolean>>({});
 
   const headers = useCallback(
@@ -69,7 +68,7 @@ export function AdminPanel() {
       const delivery = data.delivery as { status?: string; detail?: string } | null;
       if (delivery?.status === "sent") toast.success(delivery.detail ?? "Enviada");
       else if (delivery?.detail) toast.message(delivery.detail);
-      else toast.success(status === "approved" ? "Aprobada. El correo lo envías tú." : `Estado → ${status}`);
+      else toast.success(status === "approved" ? "Aprobada. Ya está en el mapa." : `Estado → ${status}`);
       await load();
     }
     return true;
@@ -84,67 +83,10 @@ export function AdminPanel() {
     if (!chosen.length) return;
     let ok = 0;
     for (const complaint of chosen) {
-      const saved = await moderate(
-        complaint.id,
-        "approved",
-        {
-          recipient_email: emails[complaint.id] ?? complaint.recipient_email ?? "",
-          recipient_name: complaint.recipient_name ?? undefined,
-        },
-        true
-      );
+      const saved = await moderate(complaint.id, "approved", undefined, true);
       if (saved) ok += 1;
     }
-    toast.success(`${ok} aprobadas. El correo lo envías tú, sola o varias juntas.`);
-    setSelected({});
-    await load();
-  }
-
-  async function sendSelected() {
-    const chosen = chosenComplaints();
-    if (!chosen.length) return;
-    if (chosen.some((complaint) => complaint.status !== "approved" && complaint.status !== "resolved")) {
-      toast.error("Aprueba las quejas antes de enviarlas.");
-      return;
-    }
-    const missing = chosen.filter(
-      (complaint) => !(emails[complaint.id] ?? complaint.recipient_email)?.trim()
-    );
-    if (missing.length) {
-      toast.error("Alguna queja seleccionada no tiene correo de destino.");
-      return;
-    }
-    const groups = new Map<string, number>();
-    for (const complaint of chosen) {
-      const email = (emails[complaint.id] ?? complaint.recipient_email)!.trim().toLowerCase();
-      groups.set(email, (groups.get(email) ?? 0) + 1);
-    }
-    const summary = [...groups.entries()]
-      .map(([email, count]) => `${email} (${count})`)
-      .join(", ");
-    if (!confirm(`Se enviará desde tu correo: ${summary}.`)) return;
-
-    const res = await fetch("/api/admin/send", {
-      method: "POST",
-      headers: headers(),
-      body: JSON.stringify({
-        items: chosen.map((complaint) => ({
-          id: complaint.id,
-          recipient_email: emails[complaint.id] ?? complaint.recipient_email ?? "",
-          recipient_name: complaint.recipient_name ?? undefined,
-        })),
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      toast.error(data.error ?? "No se pudo enviar");
-      return;
-    }
-    const results = (data.groups ?? []) as { status?: string; detail?: string }[];
-    const sent = results.filter((result) => result.status === "sent");
-    if (sent.length) toast.success(sent.map((result) => result.detail).join(" "));
-    const pending = results.filter((result) => result.status !== "sent" && result.detail);
-    if (pending.length) toast.message(pending.map((result) => result.detail).join(" "));
+    toast.success(`${ok} aprobadas. Ya están en el mapa para que otro vecino las confirme.`);
     setSelected({});
     await load();
   }
@@ -168,8 +110,9 @@ export function AdminPanel() {
       <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 p-6">
         <h1 className="font-display text-2xl font-bold">Administrador</h1>
         <p className="text-sm text-slate-500">
-          Entra con el secreto ADMIN_SECRET. Apruebas las quejas y el correo a la
-          administración lo envías tú, una a una o varias juntas.
+          Entra con el secreto ADMIN_SECRET. Apruebas las quejas y salen en el mapa
+          para que otro vecino las confirme. El correo a la administración queda
+          para más adelante.
         </p>
         <Input
           type="password"
@@ -198,11 +141,12 @@ export function AdminPanel() {
     <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold">Aprobar y enviar</h1>
+          <h1 className="font-display text-2xl font-bold">Aprobar</h1>
           <p className="text-sm text-slate-500">
-            Aprobar publica la queja. El correo no sale solo: lo mandas tú, desde tu
-            buzón, cuando quieras. Si marcas varias del mismo destino, van en un
-            único mensaje.
+            Aprobar publica la queja en el mapa. Otro vecino, a menos de 1 km, puede
+            marcarla como real o decir que ya está resuelta. Conviene al menos una
+            validación. Cuando haya varias, irán juntas a la administración que
+            corresponda. El correo lo dejamos para más adelante.
           </p>
         </div>
         <Link href="/" className="text-sm text-sky-600">
@@ -210,14 +154,13 @@ export function AdminPanel() {
         </Link>
       </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {[
           ["Total", s?.total],
           ["En revisión", s?.pending],
           ["Aprobadas", s?.approved],
           ["Resueltas", s?.resolved],
           ["No publicadas", s?.rejected],
-          ["Correos enviados", s?.sent],
         ].map(([label, val]) => (
           <Card key={String(label)}>
             <CardHeader className="p-4 pb-1">
@@ -258,9 +201,6 @@ export function AdminPanel() {
           </p>
           <Button size="sm" variant="outline" onClick={() => void approveSelected()}>
             Aprobar
-          </Button>
-          <Button size="sm" variant="success" onClick={() => void sendSelected()}>
-            Enviar juntas
           </Button>
           <Button size="sm" variant="ghost" onClick={() => setSelected({})}>
             Quitar selección
@@ -351,29 +291,19 @@ export function AdminPanel() {
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
                   {c.recipient_name || "Destino sin identificar"}
-                  {c.recipient_email ? ` · ${c.recipient_email}` : " · sin buzón guardado"}
+                  {c.status === "approved" || c.status === "resolved"
+                    ? c.votes_real > 0
+                      ? ` · ${c.votes_real} validación${c.votes_real === 1 ? "" : "es"}`
+                      : " · falta 1 validación de otro vecino"
+                    : ""}
                 </p>
-                <Input
-                  className="mt-2"
-                  type="email"
-                  placeholder="correo@administracion.es"
-                  value={emails[c.id] ?? c.recipient_email ?? ""}
-                  onChange={(e) =>
-                    setEmails((current) => ({ ...current, [c.id]: e.target.value }))
-                  }
-                />
               </div>
               <div className="flex flex-wrap gap-1">
                 {c.status !== "approved" && c.status !== "resolved" && (
                   <Button
                     size="sm"
                     variant="success"
-                    onClick={() =>
-                      void moderate(c.id, "approved", {
-                        recipient_email: emails[c.id] ?? c.recipient_email ?? "",
-                        recipient_name: c.recipient_name ?? undefined,
-                      })
-                    }
+                    onClick={() => void moderate(c.id, "approved")}
                   >
                     Aprobar
                   </Button>

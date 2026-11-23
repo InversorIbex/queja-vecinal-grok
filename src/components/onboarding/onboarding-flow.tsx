@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { MapPin, ShieldCheck, Smartphone } from "lucide-react";
+import { OfficialNoticeNote } from "@/components/layout/official-notice";
 import { APP_NAME, APP_TAGLINE } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 
@@ -16,7 +17,7 @@ const SLIDES = [
   {
     icon: ShieldCheck,
     title: "Comprobar, solo de cerca",
-    body: "Publicar se puede desde cualquier sitio. Decir si sigue mal o ya está arreglado exige estar a 1 km del punto.",
+    body: "Al aprobarla, sale en el mapa. Otro vecino a menos de 1 km puede confirmar que es real o decir que ya está arreglada. Con una validación gana valor.",
   },
   {
     icon: Smartphone,
@@ -44,7 +45,11 @@ export function OnboardingFlow() {
       <p className="font-display mb-2 text-3xl font-bold text-sky-700 dark:text-sky-400">
         {APP_NAME}
       </p>
-      <p className="mb-10 text-sm text-slate-500">{APP_TAGLINE}</p>
+      <p className="mb-4 text-sm text-slate-500">{APP_TAGLINE}</p>
+      <OfficialNoticeNote
+        general
+        className="mb-10 max-w-md text-center text-xs leading-relaxed text-slate-500"
+      />
 
       <AnimatePresence mode="wait">
         <motion.div

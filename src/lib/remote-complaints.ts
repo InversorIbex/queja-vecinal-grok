@@ -350,7 +350,7 @@ export async function legacyUpdateStatus(
     kind: status === "pending" ? "note" : status,
     message:
       status === "approved"
-        ? "Aprobada. El moderador la enviará a la administración."
+        ? "Aprobada y visible en el mapa. Conviene que otro vecino, a menos de 1 km, la confirme."
         : status === "rejected"
           ? "No se publica. Puedes reescribirla con más detalle y sin descalificaciones."
           : status === "resolved"

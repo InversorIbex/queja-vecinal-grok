@@ -19,6 +19,7 @@ import { APP_NAME } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { DemoBanner } from "@/components/layout/demo-banner";
+import { OfficialNoticeBar } from "@/components/layout/official-notice";
 
 const NAV = [
   { href: "/", label: "Mapa", icon: Map },
@@ -50,7 +51,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {APP_NAME}
             </span>
             <p className="mt-1 text-xs text-slate-500">
-              Cuéntalo. Lo llevamos a quien puede arreglarlo.
+              Mapa de vecinos. No es una app oficial ni representa a ninguna administración.
+            </p>
+            <p className="mt-2 text-[11px] leading-snug text-slate-500">
+              Fuentes:{" "}
+              <a className="underline" href="https://administracion.gob.es" target="_blank" rel="noreferrer">
+                administracion.gob.es
+              </a>
+              {" · "}
+              <a
+                className="underline"
+                href="https://www.boe.es/buscar/act.php?id=BOE-A-1985-7888"
+                target="_blank"
+                rel="noreferrer"
+              >
+                BOE
+              </a>
+              {" · "}
+              <a
+                className="underline"
+                href="https://www.transportes.gob.es/carreteras"
+                target="_blank"
+                rel="noreferrer"
+              >
+                transportes.gob.es
+              </a>
             </p>
           </Link>
           <nav className="flex flex-1 flex-col gap-1">
@@ -105,6 +130,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </button>
           </div>
         </header>
+      <OfficialNoticeBar />
 
       <AnimatePresence>
         {open && (
@@ -161,7 +187,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           className={cn(
             "min-w-0 flex-1",
             isMap
-              ? "h-[calc(100dvh-3.5rem-4.5rem)] overflow-hidden lg:h-dvh"
+              ? "h-[calc(100dvh-3.5rem-4.5rem-3.25rem)] overflow-hidden lg:h-dvh"
               : "pb-28 lg:pb-0"
           )}
         >

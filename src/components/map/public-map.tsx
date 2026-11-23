@@ -68,7 +68,7 @@ export function PublicMap() {
   const center = position ?? DEMO_CENTER;
 
   return (
-    <div className="relative flex h-[calc(100dvh-3.5rem-4.5rem)] w-full lg:h-dvh">
+    <div className="relative flex h-[calc(100dvh-3.5rem-4.5rem-3.25rem)] w-full lg:h-dvh">
       <div className="relative h-full min-h-0 min-w-0 flex-1">
         <MapInner
           center={center}
@@ -216,6 +216,7 @@ export function PublicMap() {
                   <p className="mt-1 line-clamp-2 text-xs text-slate-500">{c.description}</p>
                   <p className="mt-2 text-[10px] text-slate-400">
                     {c.anonymous_nickname} · ✓{c.votes_real} · 💬{c.comments_count}
+                    {c.status === "approved" && c.votes_real < 1 ? " · falta 1 validación" : ""}
                   </p>
                 </Link>
               </li>

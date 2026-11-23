@@ -15,8 +15,10 @@ export default function PrivacidadPage() {
       </h1>
       <p>Última actualización: 21 de noviembre de 2026.</p>
       <p>
-        QuejasVecinales es un servicio para contar problemas de la calle. La web y la app de
-        Android usan los mismos datos. Esta página explica qué se guarda y para qué.
+        QuejasVecinales es un servicio independiente para contar problemas de la calle. No es
+        una aplicación oficial y no representa a ningún ayuntamiento, diputación, comunidad
+        autónoma ni al Gobierno de España. La web y la app de Android usan los mismos datos.
+        Esta página explica qué se guarda y para qué.
       </p>
 
       <h2 className="pt-2 font-display text-lg font-semibold text-slate-900 dark:text-slate-50">
@@ -67,10 +69,9 @@ export default function PrivacidadPage() {
         Para qué se usan
       </h2>
       <p>
-        Los datos sirven para publicar la queja, localizarla, moderarla y, si procede, enviarla a
-        la administración competente: ayuntamiento, diputación, comunidad autónoma o Gobierno. El
-        correo a la administración incluye el texto, el sitio, el enlace al mapa y las fotos con
-        enlace público. El correo de respuesta solo se incluye si lo dejaste.
+        Los datos sirven para publicar la queja en el mapa, localizarla y moderarla.
+        QuejasVecinales no tramita con ninguna administración. El correo de respuesta solo se
+        guarda si lo escribes, y no se muestra en la ficha pública.
       </p>
       <p>
         La calle y el barrio se obtienen a partir de las coordenadas del punto. Esa consulta se
@@ -85,12 +86,9 @@ export default function PrivacidadPage() {
         <li>La base de datos del proyecto, donde se guardan las quejas.</li>
         <li>El almacén de imágenes, donde se guardan las fotos aceptadas.</li>
         <li>
-          La administración a la que el moderador envía la queja, y el servicio de correo usado
-          para ese envío.
-        </li>
-        <li>
           Quien consulte el mapa o la ficha pública ve el texto, el punto, las fotos y el apodo.
-          El correo de respuesta no se muestra en la ficha pública.
+          El correo de respuesta no se muestra. Ninguna administración recibe los datos por el
+          hecho de publicar la queja.
         </li>
       </ul>
       <p>No se venden los datos ni se usan para publicidad de terceros.</p>
